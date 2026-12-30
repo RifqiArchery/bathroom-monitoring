@@ -1,0 +1,273 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Bathroom IoT Monitoring API",
+        "description": "REST API Documentation for Bathroom IoT Monitoring System.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000",
+            "description": "Local Development Server"
+        }
+    ],
+    "paths": {
+        "/api/bathroom/status": {
+            "get": {
+                "tags": [
+                    "Bathroom Monitoring"
+                ],
+                "summary": "Get all bathroom status",
+                "description": "Mengambil status seluruh kamar mandi beserta informasi perangkat, baterai, dan waktu terakhir perangkat aktif.",
+                "operationId": "getBathroomStatus",
+                "responses": {
+                    "200": {
+                        "description": "Data berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Kamar Mandi 1"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "example": "BATH-001"
+                                                    },
+                                                    "location": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "example": "Lantai 1"
+                                                    },
+                                                    "door_state": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "open",
+                                                            "closed"
+                                                        ],
+                                                        "example": "closed"
+                                                    },
+                                                    "occupancy_status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "occupied",
+                                                            "vacant"
+                                                        ],
+                                                        "example": "occupied"
+                                                    },
+                                                    "device_code": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "example": "ESP8266_001"
+                                                    },
+                                                    "battery_percent": {
+                                                        "type": "integer",
+                                                        "nullable": true,
+                                                        "example": 85
+                                                    },
+                                                    "last_seen_at": {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "example": "2026-12-29 10:30:00"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "servers": [
+                    {
+                        "url": "http://localhost:8000",
+                        "description": "Local Development Server"
+                    }
+                ]
+            }
+        },
+        "/api/bathroom/update": {
+            "post": {
+                "tags": [
+                    "Bathroom Monitoring"
+                ],
+                "summary": "Update bathroom sensor data",
+                "description": "Menerima data sensor dari ESP8266/ESP32. Status okupansi ditentukan otomatis berdasarkan kondisi pintu.",
+                "operationId": "updateBathroom",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "device_code": {
+                                        "type": "string",
+                                        "description": "Identitas unik perangkat.",
+                                        "example": "ESP8266_001"
+                                    },
+                                    "door_state": {
+                                        "type": "string",
+                                        "description": "Kondisi pintu kamar mandi.",
+                                        "enum": [
+                                            "open",
+                                            "closed"
+                                        ],
+                                        "example": "closed"
+                                    },
+                                    "battery_percent": {
+                                        "type": "integer",
+                                        "description": "Persentase baterai perangkat (opsional).",
+                                        "nullable": true,
+                                        "minimum": 0,
+                                        "maximum": 100,
+                                        "example": 85
+                                    }
+                                },
+                                "required": [
+                                    "device_code",
+                                    "door_state"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Data berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data kamar mandi berhasil diperbarui"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "device_code": {
+                                                    "type": "string",
+                                                    "example": "ESP8266_001"
+                                                },
+                                                "door_state": {
+                                                    "type": "string",
+                                                    "example": "closed"
+                                                },
+                                                "occupancy_status": {
+                                                    "type": "string",
+                                                    "example": "occupied"
+                                                },
+                                                "battery_percent": {
+                                                    "type": "integer",
+                                                    "nullable": true,
+                                                    "example": 85
+                                                },
+                                                "last_seen_at": {
+                                                    "type": "string",
+                                                    "example": "2026-12-29 10:30:00"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau perangkat tidak terdaftar",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "API token tidak valid atau belum dikonfigurasi."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi request gagal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The door state field is required."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "example": {
+                                                "door_state": [
+                                                    "The door state field is required."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "servers": [
+                    {
+                        "url": "http://localhost:8000",
+                        "description": "Local Development Server"
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Global API Bearer Token used by all ESP devices.",
+                "scheme": "bearer",
+                "bearerFormat": "Token"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Bathroom Monitoring",
+            "description": "API untuk monitoring status dan pengiriman data kamar mandi."
+        }
+    ]
+}
